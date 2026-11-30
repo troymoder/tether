@@ -1,6 +1,6 @@
 {
 	// The plugins are pinned in nix and passed by the `dprint` in the dev shell
-	// (nix/dprint.nix), so this file only holds their settings.
+	// (nix/lib/dprint.nix), so this file only holds their settings.
 	"lineWidth": 100,
 	"useTabs": true,
 	"biome": {},
@@ -43,8 +43,12 @@
 		"**/node_modules",
 		"**/generated",
 		"**/*-lock.json",
-		// cargo-hakari writes this crate's manifest its own way.
-		"crates/workspace-hack/**",
+		".devenv/",
+		".direnv/",
+		"result",
+		"target/",
+		".cache",
+		".android",
 		".vscode/settings.json"
 	]
 }

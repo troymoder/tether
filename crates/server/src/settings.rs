@@ -35,7 +35,7 @@ pub(crate) struct Flags {
     #[arg(long, value_name = "DIR")]
     #[serde(skip_serializing_if = "Option::is_none")]
     web: Option<PathBuf>,
-    /// scrcpy's server jar, of the version nix/android.nix pins.
+    /// scrcpy's server jar, of the version nix/lib/android.nix pins.
     #[arg(long, value_name = "JAR")]
     #[serde(skip_serializing_if = "Option::is_none")]
     scrcpy_server: Option<PathBuf>,

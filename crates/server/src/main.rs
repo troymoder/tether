@@ -3,8 +3,6 @@
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 compile_error!("tetherd builds for Linux and macOS only");
 
-use workspace_hack as _;
-
 mod adb;
 mod answer;
 mod app;

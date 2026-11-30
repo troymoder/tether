@@ -89,7 +89,7 @@
     '';
 
   formatters = [
-    (workspace.toolchainFor {components = ["rustfmt"];})
+    workspace.rust
     pkgs.ktlint
   ];
 in

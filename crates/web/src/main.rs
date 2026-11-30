@@ -2,7 +2,6 @@
 //! connection (link.rs).
 
 use wasm_bindgen::JsCast;
-use workspace_hack as _;
 
 mod app;
 mod cache;

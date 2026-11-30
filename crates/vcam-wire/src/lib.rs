@@ -10,8 +10,6 @@
 //! tetherd a slot to fill with `Release`, and tetherd returns it filled with
 //! `Frame`. Only the side that holds a slot writes it.
 
-use workspace_hack as _;
-
 use std::fmt;
 
 use rkyv::rancor::Error;

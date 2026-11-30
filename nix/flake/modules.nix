@@ -1,7 +1,9 @@
 # The NixOS module runs one tetherd for the machine, as a system service. The
 # home-manager module runs one for its user, which is the one that can draw
 # emulators through that user's desktop.
-packagesFor: let
+#
+# `packagesFor` builds tether's packages from a `pkgs` (nix/flake/packages.nix).
+{packagesFor, ...}: let
   options = {
     config,
     lib,
@@ -96,7 +98,9 @@ packagesFor: let
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:dc0201:*|*:ff4201:*|*:ff4203:*", GROUP="tether", MODE="0660"
   '';
 in {
-  nixos = {
+  flake.overlays.default = final: _: {tetherd = (packagesFor final).default;};
+
+  flake.nixosModules.default = {
     config,
     lib,
     pkgs,
@@ -113,7 +117,7 @@ in {
 
     config = lib.mkMerge [
       (lib.mkIf config.hardware.tether.enable {
-        services.udev.packages = [(rules pkgs "70-tether.rules" (builtins.readFile ./70-tether.rules))];
+        services.udev.packages = [(rules pkgs "70-tether.rules" (builtins.readFile ../lib/70-tether.rules))];
       })
       (lib.mkIf cfg.enable {
         services.tether.settings.data = lib.mkDefault "/var/lib/tetherd";
@@ -176,7 +180,7 @@ in {
     ];
   };
 
-  homeManager = {
+  flake.homeModules.default = {
     config,
     lib,
     pkgs,

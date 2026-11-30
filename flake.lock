@@ -1,17 +1,45 @@
 {
   "nodes": {
-    "crane": {
+    "cargo-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
       "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "lastModified": 1796048776,
+        "narHash": "sha256-kbZ6aYrBzZcpdGWtmQz7vWhHv8w/j7XkzKeuYokJmmQ=",
+        "owner": "troymoder",
+        "repo": "cargo-nix",
+        "rev": "3f059610bccb2328da82cf9c8b33145eade5cbb0",
         "type": "github"
       },
       "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
+        "owner": "troymoder",
+        "repo": "cargo-nix",
+        "type": "github"
+      }
+    },
+    "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793576659,
+        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
         "type": "github"
       }
     },
@@ -68,7 +96,8 @@
     },
     "root": {
       "inputs": {
-        "crane": "crane",
+        "cargo-nix": "cargo-nix",
+        "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "process-compose-flake": "process-compose-flake",

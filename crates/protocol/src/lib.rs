@@ -6,8 +6,6 @@
 //! place with [`access`], which matters for those that carry a frame or a
 //! file.
 
-use workspace_hack as _;
-
 pub use rkyv::{Archive, Archived};
 
 mod apps;

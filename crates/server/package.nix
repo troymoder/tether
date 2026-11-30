@@ -10,27 +10,7 @@
   inherit (pkgs) lib;
   inherit (targets) host;
 
-  cargo = host.cargo "tetherd";
-
-  server = host.craneLib.buildPackage (
-    host.args
-    // android.protos
-    // {
-      pname = "tetherd";
-      cargoArtifacts = host.artifacts;
-      # Only tetherd and the crates it depends on, so that a change to any
-      # other crate does not rebuild it.
-      src = workspace.sourceFor "server";
-      # crane reads the manifest for a description. `src` is a build output,
-      # and reading from one is a build during evaluation, which
-      # `nix flake show` refuses.
-      cargoToml = ../../Cargo.toml;
-      cargoExtraArgs = cargo.flags;
-      # The flake's `tests` check runs the tests of the whole workspace once.
-      doCheck = false;
-      meta.mainProgram = "tetherd";
-    }
-  );
+  server = workspace.host.build {package = "tetherd";};
 
   # The wrapper passes its own config file first, so a later `--config` or a
   # flag overrides it. It has no Android SDK, so it runs no emulators, unless
@@ -62,7 +42,14 @@
       ''
   ) {};
 in {
-  inherit server default;
+  packages = {
+    inherit default server;
+    # tetherd as dev runs it, with dev's SDK, so its emulators work:
+    # `nix run .#tetherd -- <port>`.
+    tetherd = default.override {inherit (android) sdk;};
+  };
+
+  checks = {inherit server;};
 
   dev = {
     step,
@@ -77,10 +64,10 @@ in {
     binary = "${out "server"}/tetherd";
   in
     built "server" {
-      command = cargo.dev;
-      from = "${host.output.dev}/tetherd";
+      command = host.build "tetherd";
+      from = "${host.output}/tetherd";
       to = binary;
-      packages = [server];
+      sources = workspace.watched "tetherd";
     }
     // {
       # systemfd holds the listening socket across restarts, so the page's

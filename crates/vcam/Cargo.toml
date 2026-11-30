@@ -14,11 +14,7 @@ workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[dependencies]
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
-
-# V4L2 exists only on Linux and src/lib.rs refuses other targets. Keeping
-# these Linux-only stops cargo-hakari from unifying them into the page's build.
+# V4L2 exists only on Linux and src/lib.rs refuses other targets.
 [target.'cfg(target_os = "linux")'.dependencies]
 dlsym = "0.1.0"
 libc = "0.2"

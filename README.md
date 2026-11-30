@@ -63,7 +63,7 @@ The setup code is in `journalctl --user -u tetherd`.
 
 iPhones need a udev rule, which home-manager cannot install. On NixOS, import the NixOS module too
 and set `hardware.tether.enable = true`. On another distribution, copy
-[nix/70-tether.rules](nix/70-tether.rules) to `/etc/udev/rules.d`.
+[nix/lib/70-tether.rules](nix/lib/70-tether.rules) to `/etc/udev/rules.d`.
 
 ### Options
 

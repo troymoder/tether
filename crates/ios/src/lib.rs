@@ -1,4 +1,3 @@
-use workspace_hack as _;
 
 // Apple's signing server is asked over HTTP, which only tetherd does.
 #[cfg(not(target_family = "wasm"))]

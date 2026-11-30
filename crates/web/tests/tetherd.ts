@@ -32,7 +32,7 @@ import type {
 import { peer } from "./peer";
 
 /**
- * The origin the page is served from: dev's `playwright` process (nix/dev.nix),
+ * The origin the page is served from: dev's `playwright` process (nix/flake/dev.nix),
  * or miniserve in the nix check (crates/web/package.nix). The page's
  * signalling and the peer never reach it, because routes answer them.
  */

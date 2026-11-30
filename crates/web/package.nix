@@ -7,15 +7,19 @@
   inherit (pkgs) lib;
   fs = lib.fileset;
 
-  wasm = targets.wasm32-unknown-unknown;
-  inherit (wasm) craneLib;
-
-  cargo = wasm.cargo "web";
+  inherit (targets) wasm;
 
   # Has to be the version of the wasm-bindgen crate in Cargo.lock.
   wasm-bindgen-cli = pkgs.wasm-bindgen-cli_0_2_130;
 
-  assets = fs.unions [
+  # A source at the repository root, as the builds below run from there.
+  source = files:
+    fs.toSource {
+      root = ../..;
+      fileset = fs.unions files;
+    };
+
+  assets = [
     ./package.json
     ./bun.lock
     ./rspack.config.ts
@@ -25,6 +29,12 @@
     ./main.scss
     ./_theme.scss
     ./base.scss
+  ];
+
+  tests = [
+    ./package.json
+    ./playwright.config.ts
+    ./tests
   ];
 
   # Shared by the nix build and dev. Run at the repository root.
@@ -95,19 +105,11 @@
     outputHash = "sha256-Cg1xryf+Ahgk3z7bt+AhIAeC6rV24Qe3VmbDlruX9Ys=";
   };
 
-  args =
-    wasm.args
-    // {
-      pname = "tether-web";
-      cargoArtifacts = wasm.artifacts;
-      src = workspace.sourceWith [assets];
-      cargoExtraArgs = cargo.flags;
-    };
-
-  web = craneLib.mkCargoDerivation (
-    args
-    // {
-      doInstallCargoArtifacts = false;
+  # stylance reads the crate's manifest and the .module.scss files of its
+  # components, which are among the crate's own files.
+  web =
+    pkgs.runCommand "tether-web"
+    {
       nativeBuildInputs = [
         wasm-bindgen-cli
         pkgs.binaryen
@@ -116,28 +118,27 @@
         pkgs.brotli
         pkgs.zstd
       ];
-      buildPhaseCargoCommand = ''
-        ${cargo.nix}
-        export HOME=$TMPDIR
-        ln -s ${nodeModules}/node_modules crates/web/node_modules
-        ${generate {
-          module = "${wasm.output.nix}/web.wasm";
-          generated = "$TMPDIR/web/generated";
-          work = "$TMPDIR/web/styles";
-          optimise = true;
-        }}
-        ln -s "$TMPDIR/web/generated" crates/web/generated
-        ${typecheck ["glue" "glue/serviceWorker" "glue/worker"]}
-        ${bundle "$out"}
-      '';
-      installPhaseCommand = ''
-        find $out -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.css' -o -name '*.html' \) \
-          -exec gzip -9 -k {} \; \
-          -exec brotli -q 11 -k {} \; \
-          -exec zstd -19 -q -k {} \;
-      '';
+      src = source (assets ++ [(workspace.crateFiles "web")]);
     }
-  );
+    ''
+      export HOME=$TMPDIR
+      cp -r --no-preserve=mode $src/. .
+      ln -s ${nodeModules}/node_modules crates/web/node_modules
+      ${generate {
+        module = "${workspace.wasm.build {package = "web";}}/bin/web.wasm";
+        generated = "$TMPDIR/web/generated";
+        work = "$TMPDIR/web/styles";
+        optimise = true;
+      }}
+      ln -s "$TMPDIR/web/generated" crates/web/generated
+      ${typecheck ["glue" "glue/serviceWorker" "glue/worker"]}
+      ${bundle "$out"}
+
+      find $out -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.css' -o -name '*.html' \) \
+        -exec gzip -9 -k {} \; \
+        -exec brotli -q 11 -k {} \; \
+        -exec zstd -19 -q -k {} \;
+    '';
 
   # miniserve hands out `web` on the port tests/tetherd.ts looks for the page
   # at, and the codec goes where tests/protocol.ts imports it from.
@@ -145,14 +146,7 @@
     pkgs.runCommand "tether-playwright"
     {
       nativeBuildInputs = [pkgs.bun pkgs.curl pkgs.util-linux pkgs.iproute2];
-      src = fs.toSource {
-        root = ../..;
-        fileset = fs.unions [
-          ./package.json
-          ./playwright.config.ts
-          ./tests
-        ];
-      };
+      src = source tests;
       PLAYWRIGHT_BROWSERS_PATH = pkgs.playwright-driver.browsers;
       PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
       PLAYWRIGHT_SKIP_DOWNLOAD = "1";
@@ -197,32 +191,47 @@
       ''} || { echo "playwright failed: exit $?"; touch $out/failed; }
     '';
 in {
-  inherit web playwright-report nodeModules wasm-bindgen-cli;
+  packages =
+    {inherit web nodeModules;}
+    # The report's network needs Linux's namespaces.
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {inherit playwright-report;};
+
+  # For the codec's build and the dev shell.
+  inherit wasm-bindgen-cli;
 
   checks =
     {
-      clippy-web = craneLib.cargoClippy (
-        args
-        // {
-          src = workspace.sourceFor "web";
-          cargoClippyExtraArgs = "-- --deny warnings";
+      clippy-web = workspace.wasm.clippy {package = "web";};
+
+      # bun.lock has to match package.json. `nodeModules` cannot tell, as nix
+      # does not build it again while it has an output with its hash.
+      bun-lock =
+        pkgs.runCommand "tether-bun-lock"
+        {
+          nativeBuildInputs = [pkgs.bun];
+          inherit (nodeModules) src;
         }
-      );
+        ''
+          export HOME=$TMPDIR
+          cp --no-preserve=mode $src/* .
+          bun install --frozen-lockfile --lockfile-only || {
+            echo "crates/web/bun.lock does not match package.json. Run bun install and commit the result." >&2
+            exit 1
+          }
+          mkdir -p $out
+        '';
 
       typescript =
         pkgs.runCommand "tether-typescript"
         {
           nativeBuildInputs = [pkgs.bun];
-          src = fs.toSource {
-            root = ../..;
-            fileset = fs.unions [
-              ./package.json
+          src = source (
+            tests
+            ++ [
               ./tsconfig.json
               ./rspack.config.ts
-              ./playwright.config.ts
-              ./tests
-            ];
-          };
+            ]
+          );
         }
         ''
           export HOME=$TMPDIR
@@ -248,7 +257,7 @@ in {
         '';
     };
 
-  # The argument is nix/dev/helpers.nix.
+  # The argument is nix/lib/dev-helpers.nix.
   dev = {
     step,
     built,
@@ -266,26 +275,18 @@ in {
   in
     built "web" {
       command = ''
-        ${cargo.dev}
+        ${wasm.build "web"}
         [ -e crates/web/node_modules ] || (cd crates/web && bun install --frozen-lockfile)
 
         ${generate {
-          module = "${wasm.output.dev}/web.wasm";
+          module = "${wasm.output}/web.wasm";
           generated = "$GIT_ROOT/target/tmp/web/generated";
           work = "$GIT_ROOT/target/tmp/web/styles";
         }}
       '';
       from = "target/tmp/web/generated";
       to = out "web";
-      packages = [
-        {src = workspace.sourceFor "web";}
-        {
-          src = fs.toSource {
-            root = ../..;
-            fileset = assets;
-          };
-        }
-      ];
+      sources = workspace.watched "web";
     }
     // {
       web = {

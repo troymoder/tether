@@ -2,8 +2,6 @@
 //! reading (libadb's `Reader::run`). Every operation opens its own channel,
 //! so any number of them can run at once.
 
-use workspace_hack as _;
-
 mod channel;
 mod process;
 

@@ -17,7 +17,6 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # Only the read and write traits idevice's services take, no runtime.
 tokio = { version = "1", default-features = false }
 tracing = "0.1"
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 # Each target has its own TLS backend. tetherd uses aws-lc, as its str0m
 # does, and the page the pure Rust one with Web Crypto's randomness.

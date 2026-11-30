@@ -50,7 +50,7 @@ fn the_shim_answers_as_a_webcam() {
     }
 
     let shim = shim();
-    let socket = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+    let socket = std::env::temp_dir()
         .join(format!("vcam-{}.sock", std::process::id()));
     let _ = std::fs::remove_file(&socket);
     let listener = listen(&socket);

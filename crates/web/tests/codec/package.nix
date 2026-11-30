@@ -1,33 +1,23 @@
 {
+  pkgs,
   workspace,
   targets,
   wasm-bindgen-cli,
 }: let
-  wasm = targets.wasm32-unknown-unknown;
-
-  cargo = wasm.cargo "test-codec";
+  inherit (targets) wasm;
 
   # Shared by the nix build and dev.
-  bindgen = output: to: ''
-    wasm-bindgen --target nodejs --out-name codec --out-dir ${to} ${output}/test_codec.wasm
+  bindgen = module: to: ''
+    wasm-bindgen --target nodejs --out-name codec --out-dir ${to} ${module}
   '';
 
-  test-codec = wasm.craneLib.mkCargoDerivation (
-    wasm.args
-    // {
-      pname = "tether-test-codec";
-      cargoArtifacts = wasm.artifacts;
-      src = workspace.sourceFor "web/tests/codec";
-      doInstallCargoArtifacts = false;
-      nativeBuildInputs = [wasm-bindgen-cli];
-      buildPhaseCargoCommand = cargo.nix;
-      installPhaseCommand = bindgen wasm.output.nix "$out";
-    }
-  );
+  test-codec =
+    pkgs.runCommand "tether-test-codec" {nativeBuildInputs = [wasm-bindgen-cli];}
+    (bindgen "${workspace.wasm.build {package = "test-codec";}}/lib/libtest_codec.wasm" "$out");
 in {
-  inherit test-codec;
+  packages = {inherit test-codec;};
 
-  # See nix/dev.nix. The argument is nix/dev/helpers.nix.
+  # See nix/flake/dev.nix. The argument is nix/lib/dev-helpers.nix.
   dev = {
     built,
     out,
@@ -35,12 +25,12 @@ in {
   }:
     built "test-codec" {
       command = ''
-        ${cargo.dev}
+        ${wasm.build "test-codec"}
         rm -rf target/tmp/codec
-        ${bindgen wasm.output.dev "target/tmp/codec"}
+        ${bindgen "${wasm.output}/test_codec.wasm" "target/tmp/codec"}
       '';
       from = "target/tmp/codec";
       to = out "codec";
-      packages = [test-codec];
+      sources = workspace.watched "test-codec";
     };
 }

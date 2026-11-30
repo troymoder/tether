@@ -28,4 +28,3 @@ sha2 = "0.10"
 # Tsify's derive writes #[wasm_bindgen] items into this crate. Pinned to the
 # page's version, which matches the wasm-bindgen program in the dev shell.
 wasm-bindgen = { version = "=0.2.130", optional = true }
-workspace-hack = { version = "0.1", path = "../workspace-hack" }

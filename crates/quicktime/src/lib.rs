@@ -5,8 +5,6 @@
 //! The phone only answers while it is unlocked (iOS 27.3). The protocol is
 //! qvh's (github.com/danielpaulus/quicktime_video_hack, MIT).
 
-use workspace_hack as _;
-
 mod black;
 mod capture;
 mod session;

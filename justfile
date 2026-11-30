@@ -1,7 +1,7 @@
 default:
     @just --list
 
-# The dev processes (nix/dev.nix): `just dev up web`.
+# The dev processes (nix/flake/dev.nix): `just dev up web`.
 dev *args:
     tether-dev-compose {{args}}
 
@@ -11,6 +11,10 @@ build:
 
 fmt:
     dprint fmt
+
+# Rewrites Cargo.nix after a Cargo.toml or Cargo.lock changes.
+generate:
+    cargo-nix-generate --formatter "dprint fmt -L silent"
 
 check *args:
     nix flake check {{args}}

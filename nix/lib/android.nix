@@ -1,5 +1,5 @@
 # The SDK is unfree and has a licence to accept. nixpkgs builds it only for a
-# `pkgs` whose config does both, which flake.nix decides.
+# `pkgs` whose config does both, which nix/flake/packages.nix decides.
 {pkgs}: rec {
   compose = extra:
     (pkgs.androidenv.composeAndroidPackages (
@@ -11,10 +11,9 @@
       // extra
     )).androidsdk;
 
-  # The files the builds read: android.jar and R8 for the helper, and the
-  # emulator's protos for tetherd. It has no system image, which is most of
-  # an SDK's size, so building the package does not download one.
-  tools = compose {};
+  # android.jar and R8 for the helper. It has no system image, which is most
+  # of an SDK's size, and no emulator.
+  tools = compose {includeEmulator = false;};
 
   # The SDK dev's tetherd runs emulators from. The packaged tetherd has none
   # unless it is given one (crates/server/package.nix). The image is for the
@@ -32,9 +31,19 @@
   };
 
   # tetherd's build.rs (crates/server/build.rs) generates a gRPC client from
-  # emulator_controller.proto in this folder.
+  # emulator_controller.proto in this folder. It is fetched alone, because
+  # taking it from an SDK evaluates thousands of androidenv derivations. It is
+  # from emu-36-1-release, the newest release AOSP publishes, which has the
+  # screenshot stream crates/server/src/boot.rs uses. googlesource serves a
+  # file only as base64.
   protos = {
-    EMULATOR_PROTOS = "${tools}/libexec/android-sdk/emulator/lib";
+    EMULATOR_PROTOS = pkgs.runCommand "emulator-protos" {} ''
+      mkdir $out
+      base64 -d ${pkgs.fetchurl {
+        url = "https://android.googlesource.com/platform/external/qemu/+/9f0811e72acfc46edc39d3d0baedd796f7d03309/android/android-grpc/services/emulator-controller/proto/emulator_controller.proto?format=TEXT";
+        hash = "sha256-ruFfhB7qF6eK8ip0OQcjiTzcIAttfDeu2/nqYvU3PxA=";
+      }} > $out/emulator_controller.proto
+    '';
   };
 
   # crates/android/src/scrcpy.rs speaks this version's protocol.

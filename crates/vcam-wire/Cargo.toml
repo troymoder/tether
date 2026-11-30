@@ -10,4 +10,3 @@ workspace = true
 
 [dependencies]
 rkyv = { version = "0.8", features = ["unaligned"] }
-workspace-hack = { version = "0.1", path = "../workspace-hack" }

@@ -40,22 +40,17 @@
   helper =
     pkgs.runCommand "tether-helper.dex"
     {
-      # Rooted at the repository root, because `sourcesOf` (nix/dev/helpers.nix)
-      # reads paths relative to it.
-      src = lib.fileset.toSource {
-        root = ../..;
-        fileset = ./helper;
-      };
+      src = ./helper;
     }
     (build {
-      source = "$src/crates/android/helper/Main.kt";
+      source = "$src/Main.kt";
       work = ".";
       output = "$out";
     });
 in {
-  inherit helper;
+  packages = {inherit helper;};
 
-  # The argument is nix/dev/helpers.nix.
+  # The argument is nix/lib/dev-helpers.nix.
   dev = {
     built,
     out,
@@ -72,6 +67,6 @@ in {
       '';
       from = "target/tmp/android-helper/helper.dex";
       to = "${out "android-helper"}/helper.dex";
-      packages = [helper];
+      sources = ["crates/android/helper"];
     };
 }

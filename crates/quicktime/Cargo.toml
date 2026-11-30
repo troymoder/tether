@@ -8,11 +8,7 @@ publish.workspace = true
 [lints]
 workspace = true
 
-[dependencies]
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
-
-# Only on the systems tetherd runs on, as tetherd's own, so that hakari
-# leaves the USB stack and tokio out of the page's WebAssembly.
+# Only on the systems tetherd runs on, as tetherd's own.
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 anyhow = "1"
 nusb = "0.1"

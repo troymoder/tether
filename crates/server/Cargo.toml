@@ -8,14 +8,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
-[dependencies]
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
-
 [target.'cfg(target_os = "linux")'.dependencies]
 v4l = "0.14"
 
-# Keeping tetherd's dependencies under this target stops cargo-hakari from
-# unifying its tokio and USB crates into the page's WebAssembly build.
+# tetherd runs on these systems only.
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 adb.workspace = true
 android.workspace = true

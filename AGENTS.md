@@ -55,7 +55,7 @@ config files.
 - A Leptos `#[component]` in a private module carries `#[allow(unreachable_pub)]`, because the props
   builder the macro derives is always `pub`. The attribute needs no comment.
 - A dependency only some platforms need goes in a `[target.'cfg(...)'.dependencies]` table. Never
-  add hakari excludes (`.config/hakari.toml`) or per-variant builds.
+  add per-variant builds.
 
 ## Rust formatting
 

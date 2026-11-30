@@ -1,4 +1,3 @@
-use workspace_hack as _;
 
 pub mod apps;
 pub mod crashes;

@@ -13,4 +13,3 @@ anyhow = "1"
 futures-util = { version = "0.3", default-features = false }
 libadb = { version = "0.9", default-features = false }
 shlex = "2"
-workspace-hack = { version = "0.1", path = "../workspace-hack" }

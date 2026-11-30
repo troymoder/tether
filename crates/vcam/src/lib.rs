@@ -24,8 +24,6 @@
 #[cfg(not(target_os = "linux"))]
 compile_error!("vcam builds for Linux only");
 
-use workspace_hack as _;
-
 mod device;
 mod real;
 mod say;
