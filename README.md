@@ -1,5 +1,8 @@
 # tether
 
+> [!WARNING]
+> moved to https://github.com/tupids/depot/tree/main/projects/tether
+
 A web page for working with mobile devices during development. tetherd runs on the machine your
 Android phones, emulators and iPhones are attached to, and serves a page that shows their screens
 and manages their apps, files, logs and more from any browser.
